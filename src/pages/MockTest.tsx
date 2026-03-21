@@ -86,18 +86,18 @@ const MockTest = () => {
   const [selectedCategory, setSelectedCategory] = useState("");
   const [currentQ, setCurrentQ] = useState(0);
   const [answers, setAnswers] = useState<Record<number, string>>({});
-  const [timeLeft, setTimeLeft] = useState(600); // 10 minutes
+  const [timeLeft, setTimeLeft] = useState(600);
   const [results, setResults] = useState<{ score: number; total: number; details: { qId: number; correct: boolean; feedback: string }[] } | null>(null);
-
-  if (!user) return <Navigate to="/auth" />;
 
   // Timer
   useEffect(() => {
     if (phase !== "test") return;
-    if (timeLeft <= 0) { handleSubmit(); return; }
+    if (timeLeft <= 0) return;
     const timer = setInterval(() => setTimeLeft((t) => t - 1), 1000);
     return () => clearInterval(timer);
   }, [phase, timeLeft]);
+
+  if (!user) return <Navigate to="/auth" />;
 
   const formatTime = (s: number) => `${Math.floor(s / 60)}:${(s % 60).toString().padStart(2, "0")}`;
 

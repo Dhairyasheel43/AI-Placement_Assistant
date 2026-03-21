@@ -29,12 +29,16 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [loading, setLoading] = useState(true);
 
   const fetchUserRole = async (userId: string) => {
-    const { data } = await supabase
-      .from("user_roles")
-      .select("role")
-      .eq("user_id", userId)
-      .single();
-    if (data) setUserRole(data.role as UserRole);
+    try {
+      const { data } = await supabase
+        .from("user_roles" as any)
+        .select("role")
+        .eq("user_id", userId)
+        .single();
+      if (data) setUserRole((data as any).role as UserRole);
+    } catch {
+      // Table might not exist yet
+    }
   };
 
   useEffect(() => {
@@ -43,6 +47,9 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         setSession(session);
         setUser(session?.user ?? null);
         if (session?.user) {
+          // Check user metadata for role as fallback
+          const metaRole = session.user.user_metadata?.role as UserRole;
+          if (metaRole) setUserRole(metaRole);
           setTimeout(() => fetchUserRole(session.user.id), 0);
         } else {
           setUserRole(null);
@@ -54,7 +61,11 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     supabase.auth.getSession().then(({ data: { session } }) => {
       setSession(session);
       setUser(session?.user ?? null);
-      if (session?.user) fetchUserRole(session.user.id);
+      if (session?.user) {
+        const metaRole = session.user.user_metadata?.role as UserRole;
+        if (metaRole) setUserRole(metaRole);
+        fetchUserRole(session.user.id);
+      }
       setLoading(false);
     });
 
@@ -62,13 +73,12 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   }, []);
 
   const signUp = async (email: string, password: string, fullName: string, role: UserRole) => {
-    const { error, data } = await supabase.auth.signUp({
+    const { error } = await supabase.auth.signUp({
       email,
       password,
       options: { data: { full_name: fullName, role } },
     });
     if (error) throw error;
-    // Profile & role insertion handled by DB trigger
   };
 
   const signIn = async (email: string, password: string) => {
