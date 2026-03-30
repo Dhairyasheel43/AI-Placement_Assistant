@@ -99,9 +99,9 @@ const MockTest = () => {
     return () => clearInterval(timer);
   }, [phase, timeLeft]);
 
-  const formatTime = (s: number) => `${Math.floor(s / 60)}:${(s % 60).toString().padStart(2, "0")}`;
-
   if (!user) return <Navigate to="/auth" />;
+
+  const formatTime = (s: number) => `${Math.floor(s / 60)}:${(s % 60).toString().padStart(2, "0")}`;
   const filteredTests = tests.filter((t) => {
     const stream = streams.find((s) => s.id === t.stream_id);
     const matchStream = !selectedStream || (stream && stream.name === selectedStream);
