@@ -4,11 +4,18 @@ import { Toaster as Sonner } from "@/components/ui/sonner";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { AuthProvider } from "@/contexts/AuthContext";
-import Index from "./pages/Index.tsx";
-import AuthPage from "./pages/AuthPage.tsx";
-import Dashboard from "./pages/Dashboard.tsx";
-import MockTest from "./pages/MockTest.tsx";
-import NotFound from "./pages/NotFound.tsx";
+import Index from "./pages/Index";
+import AuthPage from "./pages/AuthPage";
+import Dashboard from "./pages/Dashboard";
+import MockTest from "./pages/MockTest";
+import AptitudeTest from "./pages/AptitudeTest";
+import TechnicalTest from "./pages/TechnicalTest";
+import AIInterview from "./pages/AIInterview";
+import PlacementReadiness from "./pages/PlacementReadiness";
+import AICareerCopilot from "./pages/AICareerCopilot";
+import ResumeBuilder from "./pages/ResumeBuilder";
+import PlacementSimulation from "./pages/PlacementSimulation";
+import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
 
@@ -24,6 +31,13 @@ const App = () => (
             <Route path="/auth" element={<AuthPage />} />
             <Route path="/dashboard" element={<Dashboard />} />
             <Route path="/test" element={<MockTest />} />
+            <Route path="/aptitude" element={<AptitudeTest />} />
+            <Route path="/technical" element={<TechnicalTest />} />
+            <Route path="/interview" element={<AIInterview />} />
+            <Route path="/readiness" element={<PlacementReadiness />} />
+            <Route path="/copilot" element={<AICareerCopilot />} />
+            <Route path="/resume" element={<ResumeBuilder />} />
+            <Route path="/simulation" element={<PlacementSimulation />} />
             <Route path="*" element={<NotFound />} />
           </Routes>
         </AuthProvider>
