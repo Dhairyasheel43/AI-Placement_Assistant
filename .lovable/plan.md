@@ -1,73 +1,58 @@
 
-# AI Placement Assistant — Phase 1 Plan
+# AI Placement Operating System — Production Build Plan
 
-## Overview
-Build a bold, vibrant SaaS platform starting with multi-stream AI mock tests, authentication with 3 roles (Student, Admin, Company), and role-specific dashboards — all backed by Lovable Cloud (Supabase).
+## Phase 1: Database Foundation & Dynamic Branch System
+- **Migration**: Create tables for `branches`, `specializations`, `aptitude_tests`, `aptitude_results`, `technical_scores`, `interview_sessions`, `interview_feedback`, `readiness_scores`, `skill_gaps`, `job_listings`, `job_matches`, `daily_practice_plans`, `resume_scores`
+- **Seed data**: Populate branches (Engineering, MBA, Commerce, Pharmacy, Arts, Science) with specializations and test configurations
+- **Dynamic config**: All branch/specialization data is DB-driven — no hardcoding
 
-## Pages & Navigation
+## Phase 2: Design System Overhaul
+- New professional Green + Blue theme with glassmorphism
+- Soft shadows, smooth Framer Motion animations
+- Radar charts, pie charts, bar charts via Recharts
+- Premium SaaS look with clean typography
 
-### 1. Landing Page
-- Hero section with gradient background, animated elements, bold CTA
-- Feature highlights (mock tests, AI evaluation, career guidance)
-- Stream showcase (Engineering, Commerce, MCA, BCA, BBA)
-- Testimonials section, pricing tiers, footer
+## Phase 3: Aptitude Screening Module (Separate from interviews)
+- Quantitative, Logical, Verbal sections
+- Timer-based adaptive tests
+- Percentile calculation + cutoff filtering
+- Result: Eligible/Not Eligible + Aptitude Score
 
-### 2. Auth (Login / Signup)
-- Role selection during signup (Student, Admin, Company)
-- Email-based auth with Lovable Cloud
-- Redirect to role-specific dashboard after login
+## Phase 4: Technical Evaluation System
+- Branch-specific test loading from DB
+- MCQ + subjective + coding question types
+- AI evaluation via Edge Function (Lovable AI)
+- Output: Technical Score + topic-wise weakness report
 
-### 3. Student Dashboard
-- Welcome banner with progress summary
-- Stream selection (Engineering, Commerce, MCA, BCA, BBA)
-- Recent test scores, performance chart (line/bar), ranking position
-- Quick actions: Start Test, View Results, Resume Builder
-- Badges & streak counter (gamification)
+## Phase 5: AI Interview Engine
+- **Technical Interview**: Adaptive questioning with context-aware follow-ups via AI chat
+- **HR Interview**: Behavioral + situational questions
+- AI evaluation: Confidence, Communication, Technical Accuracy, Sentiment
+- Interview replay with AI feedback on mistakes + improved answers
 
-### 4. Mock Test Module
-- Stream & category selection (Technical, Aptitude, HR)
-- Timed test interface with question navigation sidebar
-- Multiple question types (MCQ, short answer)
-- AI evaluation via Lovable AI edge function — scores answers, provides feedback
-- Adaptive difficulty: next test adjusts based on past performance scores
-- Results page with detailed breakdown per question
+## Phase 6: Placement Readiness Engine
+- Weighted final score: Aptitude (25%) + Technical (40%) + Tech Interview (20%) + HR Interview (15%)
+- Placement Ready / Not Ready classification
+- Placement Probability % + Skill Gap Report
+- Skill radar chart visualization
 
-### 5. Admin/College Dashboard
-- Batch/stream analytics: average scores, pass rates, charts
-- Student list with search/filter by stream
-- Candidate readiness overview (top performers, at-risk students)
-- Exportable reports
+## Phase 7: AI Career Copilot & Smart Features
+- Chat-based AI mentor (streaming via Edge Function)
+- Daily AI practice plan with streak system
+- Skill Gap Analyzer comparing user vs industry requirements
+- Competitive benchmarking with percentile rankings
 
-### 6. Company/MNC Dashboard  
-- Browse candidate pool filtered by stream, score range, skills
-- Candidate readiness cards with key metrics
-- Shortlist and hiring pipeline view
+## Phase 8: Resume Intelligence & Job Matching
+- ATS-friendly resume builder with AI suggestions
+- Resume scoring system
+- Smart job matching based on skills, scores, resume
+- Auto-shortlisting engine for companies
 
-## Database Schema (Supabase)
-- **profiles** — linked to auth.users, stores name, role reference, stream, avatar
-- **user_roles** — role enum (student, admin, company) per security guidelines
-- **streams** — id, name, description
-- **tests** — id, stream_id, category (technical/aptitude/hr), difficulty_level
-- **questions** — id, test_id, question_text, type, options, correct_answer, points
-- **test_attempts** — id, student_id, test_id, score, started_at, completed_at, difficulty_used
-- **answers** — id, attempt_id, question_id, student_answer, is_correct, ai_feedback
-- **badges** — id, name, description, icon, criteria
+## Phase 9: Role-Specific Dashboards
+- **Student**: Readiness score, aptitude status, technical performance, interview analytics, skill radar, streaks & badges
+- **Admin**: Branch-wise analytics, performance insights, user management
+- **Company**: Candidate filtering, ranking system, shortlisting pipeline
 
-## AI Integration (Lovable AI via Edge Functions)
-- **evaluate-answer**: Edge function that sends student answers to Lovable AI for scoring and feedback
-- **adaptive-difficulty**: Logic that queries past attempt scores to select appropriate difficulty for next test
-
-## Design System
-- Bold gradients (purple → blue → teal)
-- Vibrant accent colors for CTAs and badges
-- Rounded cards with subtle shadows and hover animations
-- Charts using recharts with colorful, branded palettes
-- Mobile-responsive with bottom nav on small screens
-
-## What's Deferred (Phase 2+)
-- AI Voice Assistant (ElevenLabs integration)
-- Resume Builder & ATS optimization
-- Career path recommendations
-- Peer learning forums
-- LinkedIn/job portal integration
-- Gamified competitions between colleges
+## Phase 10: Placement Simulation Mode
+- Full mock hiring pipeline: Aptitude → Technical → Interview
+- Final result: Selected/Rejected with comprehensive report
