@@ -1,331 +1,251 @@
 import React, { useEffect, useState } from "react";
-import { Navigate, Link } from "react-router-dom";
+import { Link } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
 import { motion } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Progress } from "@/components/ui/progress";
+import { Badge } from "@/components/ui/badge";
 import {
-  Brain, BookOpen, TrendingUp, Award, Clock, ArrowRight, Zap, LogOut,
-  Target, ChevronRight, Calendar, Flame, BarChart3,
+  Brain, BookOpen, TrendingUp, Award, ArrowRight, Zap, LogOut,
+  Target, Flame, BarChart3, MessageSquare, FileText, Briefcase,
+  Rocket, ChevronRight, Bot,
 } from "lucide-react";
 import {
-  AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
-  BarChart, Bar, PieChart, Pie, Cell, RadarChart, Radar, PolarGrid,
-  PolarAngleAxis, PolarRadiusAxis,
+  RadarChart, Radar, PolarGrid, PolarAngleAxis, PolarRadiusAxis,
+  ResponsiveContainer, AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip,
+  BarChart, Bar,
 } from "recharts";
-import { Badge } from "@/components/ui/badge";
-import { useToast } from "@/hooks/use-toast";
 
-interface AttemptRow {
-  id: string;
-  score: number | null;
-  total_points: number | null;
-  started_at: string;
-  completed_at: string | null;
-  test_id: string | null;
-}
-
-interface StreamRow {
-  id: string;
-  name: string;
-  icon: string | null;
-}
-
-interface BadgeRow {
-  id: string;
-  name: string;
-  icon: string | null;
-  description: string | null;
-  criteria: any;
-}
-
-const COLORS = ["hsl(262, 83%, 58%)", "hsl(240, 10%, 90%)"];
+const fadeUp = { hidden: { opacity: 0, y: 20 }, visible: { opacity: 1, y: 0, transition: { duration: 0.5, ease: "easeOut" as const } } };
 
 const StudentDashboard = () => {
   const { user, signOut } = useAuth();
-  const { toast } = useToast();
-  const [attempts, setAttempts] = useState<AttemptRow[]>([]);
-  const [streams, setStreams] = useState<StreamRow[]>([]);
-  const [badges, setBadges] = useState<BadgeRow[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [branches, setBranches] = useState<any[]>([]);
+  const [readiness, setReadiness] = useState<any>(null);
+  const [aptitudeResults, setAptitudeResults] = useState<any[]>([]);
+  const [techScores, setTechScores] = useState<any[]>([]);
+  const [interviewSessions, setInterviewSessions] = useState<any[]>([]);
+  const [skillGaps, setSkillGaps] = useState<any[]>([]);
+  const [streak, setStreak] = useState(0);
+  const fullName = user?.user_metadata?.full_name || "Student";
 
   useEffect(() => {
     if (!user) return;
-    const fetchData = async () => {
-      try {
-        const [attRes, strRes, bdgRes] = await Promise.all([
-          supabase.from("test_attempts").select("*").eq("student_id", user.id).order("started_at", { ascending: false }).limit(50),
-          supabase.from("streams").select("*"),
-          supabase.from("badges").select("*"),
-        ]);
-        if (attRes.data) setAttempts(attRes.data as AttemptRow[]);
-        if (strRes.data) setStreams(strRes.data as StreamRow[]);
-        if (bdgRes.data) setBadges(bdgRes.data as BadgeRow[]);
-      } catch (err) {
-        console.error("Failed to fetch dashboard data", err);
-      } finally {
-        setLoading(false);
-      }
+    const load = async () => {
+      const [branchRes, readinessRes, aptRes, techRes, intRes, gapRes, profileRes] = await Promise.all([
+        supabase.from("branches").select("*").eq("is_active", true),
+        supabase.from("readiness_scores").select("*").eq("user_id", user.id).maybeSingle(),
+        supabase.from("aptitude_results").select("*").eq("user_id", user.id).order("created_at", { ascending: false }).limit(5),
+        supabase.from("technical_scores").select("*").eq("user_id", user.id).order("created_at", { ascending: false }).limit(5),
+        supabase.from("interview_sessions").select("*").eq("user_id", user.id).order("started_at", { ascending: false }).limit(10),
+        supabase.from("skill_gaps").select("*").eq("user_id", user.id),
+        supabase.from("profiles").select("streak_count").eq("user_id", user.id).maybeSingle(),
+      ]);
+      if (branchRes.data) setBranches(branchRes.data);
+      if (readinessRes.data) setReadiness(readinessRes.data);
+      if (aptRes.data) setAptitudeResults(aptRes.data);
+      if (techRes.data) setTechScores(techRes.data);
+      if (intRes.data) setInterviewSessions(intRes.data);
+      if (gapRes.data) setSkillGaps(gapRes.data);
+      if (profileRes.data) setStreak(profileRes.data.streak_count || 0);
     };
-    fetchData();
+    load();
   }, [user]);
 
-  if (!user) return <Navigate to="/auth" />;
-
-  const displayName = user.user_metadata?.full_name || user.email?.split("@")[0] || "Student";
-  const completedAttempts = attempts.filter((a) => a.completed_at);
-  const totalTests = completedAttempts.length;
-  const avgScore = totalTests > 0
-    ? Math.round(completedAttempts.reduce((sum, a) => sum + ((a.score || 0) / Math.max(a.total_points || 1, 1)) * 100, 0) / totalTests)
-    : 0;
-
-  // Streak calculation
-  const uniqueDays = [...new Set(completedAttempts.map((a) => a.started_at.split("T")[0]))].sort().reverse();
-  let streak = 0;
-  const today = new Date();
-  for (let i = 0; i < uniqueDays.length; i++) {
-    const d = new Date(uniqueDays[i]);
-    const diff = Math.floor((today.getTime() - d.getTime()) / 86400000);
-    if (diff === i || diff === i + 1) streak++;
-    else break;
-  }
-
-  // Performance over time (last 6 months)
-  const monthlyData: Record<string, { total: number; count: number }> = {};
-  completedAttempts.forEach((a) => {
-    const month = new Date(a.started_at).toLocaleString("en", { month: "short" });
-    if (!monthlyData[month]) monthlyData[month] = { total: 0, count: 0 };
-    monthlyData[month].total += ((a.score || 0) / Math.max(a.total_points || 1, 1)) * 100;
-    monthlyData[month].count++;
-  });
-  const performanceData = Object.entries(monthlyData).slice(-6).map(([month, d]) => ({
-    month,
-    score: Math.round(d.total / d.count),
-  }));
-
-  // Pie chart data
-  const monthlyTarget = 30;
-  const thisMonth = completedAttempts.filter((a) => {
-    const d = new Date(a.started_at);
-    return d.getMonth() === today.getMonth() && d.getFullYear() === today.getFullYear();
-  }).length;
-  const pieData = [
-    { name: "Completed", value: thisMonth },
-    { name: "Remaining", value: Math.max(monthlyTarget - thisMonth, 0) },
+  const radarData = [
+    { subject: "Aptitude", score: readiness?.aptitude_score || 0, fullMark: 100 },
+    { subject: "Technical", score: readiness?.technical_score || 0, fullMark: 100 },
+    { subject: "Tech Interview", score: readiness?.tech_interview_score || 0, fullMark: 100 },
+    { subject: "HR Interview", score: readiness?.hr_interview_score || 0, fullMark: 100 },
+    { subject: "Overall", score: readiness?.final_score || 0, fullMark: 100 },
   ];
 
-  // Earned badges logic
-  const earnedBadgeIds = new Set<string>();
-  badges.forEach((b) => {
-    const c = b.criteria as any;
-    if (c?.tests_completed && totalTests >= c.tests_completed) earnedBadgeIds.add(b.id);
-    if (c?.score && completedAttempts.some((a) => ((a.score || 0) / Math.max(a.total_points || 1, 1)) * 100 >= c.score)) earnedBadgeIds.add(b.id);
-    if (c?.streak && streak >= c.streak) earnedBadgeIds.add(b.id);
-  });
+  const trendData = aptitudeResults.map((a, i) => ({
+    attempt: `#${aptitudeResults.length - i}`,
+    aptitude: a.total_score || 0,
+    technical: techScores[i]?.total_score || 0,
+  })).reverse();
 
-  const statCards = [
-    { label: "Tests Taken", value: String(totalTests), icon: BookOpen, color: "text-primary" },
-    { label: "Avg. Score", value: `${avgScore}%`, icon: TrendingUp, color: "text-success" },
-    { label: "Streak", value: `${streak} day${streak !== 1 ? "s" : ""}`, icon: Flame, color: "text-warning" },
-    { label: "This Month", value: String(thisMonth), icon: Calendar, color: "text-secondary" },
+  const quickActions = [
+    { icon: Brain, label: "Aptitude Test", href: "/aptitude", color: "bg-primary/10 text-primary" },
+    { icon: Target, label: "Technical Test", href: "/technical", color: "bg-secondary/10 text-secondary" },
+    { icon: MessageSquare, label: "AI Interview", href: "/interview", color: "bg-accent/10 text-accent" },
+    { icon: Rocket, label: "Full Simulation", href: "/simulation", color: "bg-warning/10 text-warning" },
+    { icon: Bot, label: "AI Copilot", href: "/copilot", color: "bg-success/10 text-success" },
+    { icon: FileText, label: "Resume Builder", href: "/resume", color: "bg-info/10 text-info" },
   ];
+
+  const finalScore = readiness?.final_score || 0;
+  const isReady = finalScore >= 65;
 
   return (
     <div className="min-h-screen bg-background">
-      <header className="border-b border-border bg-card/80 backdrop-blur sticky top-0 z-40">
-        <div className="container mx-auto flex items-center justify-between h-16 px-4">
+      {/* Header */}
+      <header className="border-b glass-card-strong sticky top-0 z-50">
+        <div className="container mx-auto flex items-center justify-between px-6 py-4">
           <Link to="/" className="flex items-center gap-2">
-            <div className="w-8 h-8 rounded-lg gradient-primary flex items-center justify-center">
-              <Brain className="w-5 h-5 text-primary-foreground" />
+            <div className="h-8 w-8 rounded-lg gradient-primary flex items-center justify-center">
+              <Brain className="h-4 w-4 text-primary-foreground" />
             </div>
-            <span className="font-display font-bold text-lg">PlaceAI</span>
+            <span className="font-heading font-bold">PlaceAI</span>
           </Link>
           <div className="flex items-center gap-4">
-            <span className="text-sm text-muted-foreground hidden sm:block">{user.email}</span>
+            <div className="flex items-center gap-2 text-sm">
+              <Flame className="h-4 w-4 text-warning" />
+              <span className="font-medium">{streak} day streak</span>
+            </div>
             <Button variant="ghost" size="sm" onClick={signOut}>
-              <LogOut className="w-4 h-4 mr-1" /> Sign Out
+              <LogOut className="h-4 w-4 mr-1" /> Sign Out
             </Button>
           </div>
         </div>
       </header>
 
-      <div className="container mx-auto px-4 py-8 space-y-8">
-        {/* Welcome Banner */}
-        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
-          <div className="gradient-primary rounded-2xl p-8 text-primary-foreground relative overflow-hidden">
-            <div className="absolute top-0 right-0 w-64 h-64 bg-white/5 rounded-full blur-3xl" />
-            <div className="relative z-10">
-              <h1 className="font-display text-3xl font-bold mb-2">Welcome back, {displayName}! 👋</h1>
-              <p className="opacity-90 mb-1">
-                {totalTests > 0
-                  ? `You've completed ${totalTests} test${totalTests > 1 ? "s" : ""}. ${avgScore >= 70 ? "Great progress!" : "Keep practicing!"}`
-                  : "Start your first mock test and begin your placement journey!"}
-              </p>
-              {streak > 0 && (
-                <p className="text-sm opacity-75 flex items-center gap-1">
-                  <Flame className="w-4 h-4" /> {streak}-day streak — keep it going!
-                </p>
-              )}
-              <div className="flex gap-3 mt-5">
-                <Button className="bg-primary-foreground text-primary hover:bg-primary-foreground/90 shadow-lg" asChild>
-                  <Link to="/test"><BookOpen className="w-4 h-4 mr-2" /> Start Mock Test</Link>
-                </Button>
+      <main className="container mx-auto px-6 py-8 space-y-8">
+        {/* Welcome + Readiness */}
+        <motion.div initial="hidden" animate="visible" variants={fadeUp} className="grid lg:grid-cols-3 gap-6">
+          <div className="lg:col-span-2 glass-card rounded-2xl p-8">
+            <h1 className="text-2xl md:text-3xl font-heading font-bold mb-2">Welcome back, {fullName.split(" ")[0]}! 👋</h1>
+            <p className="text-muted-foreground mb-6">Track your placement readiness across all evaluation stages.</p>
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+              <div className="text-center p-4 rounded-xl bg-primary/5">
+                <div className="text-2xl font-heading font-bold text-primary">{readiness?.aptitude_score?.toFixed(0) || "—"}</div>
+                <div className="text-xs text-muted-foreground">Aptitude</div>
+              </div>
+              <div className="text-center p-4 rounded-xl bg-secondary/5">
+                <div className="text-2xl font-heading font-bold text-secondary">{readiness?.technical_score?.toFixed(0) || "—"}</div>
+                <div className="text-xs text-muted-foreground">Technical</div>
+              </div>
+              <div className="text-center p-4 rounded-xl bg-accent/5">
+                <div className="text-2xl font-heading font-bold text-accent">{readiness?.tech_interview_score?.toFixed(0) || "—"}</div>
+                <div className="text-xs text-muted-foreground">Interview</div>
+              </div>
+              <div className="text-center p-4 rounded-xl bg-success/5">
+                <div className="text-2xl font-heading font-bold text-success">{readiness?.hr_interview_score?.toFixed(0) || "—"}</div>
+                <div className="text-xs text-muted-foreground">HR</div>
               </div>
             </div>
           </div>
+
+          {/* Readiness Gauge */}
+          <div className="glass-card rounded-2xl p-8 text-center flex flex-col items-center justify-center">
+            <div className={`text-5xl font-heading font-bold mb-2 ${isReady ? "text-success" : "text-warning"}`}>
+              {finalScore.toFixed(0)}
+            </div>
+            <div className="text-sm text-muted-foreground mb-3">Readiness Score</div>
+            <Badge variant={isReady ? "default" : "secondary"} className={isReady ? "bg-success text-success-foreground" : ""}>
+              {isReady ? "✅ Placement Ready" : "⏳ Keep Improving"}
+            </Badge>
+            {readiness?.placement_probability != null && (
+              <div className="text-xs text-muted-foreground mt-2">
+                {readiness.placement_probability.toFixed(0)}% placement probability
+              </div>
+            )}
+          </div>
         </motion.div>
 
-        {/* Stats Row */}
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-          {statCards.map((s) => (
-            <Card key={s.label} className="hover:shadow-md transition-shadow">
-              <CardContent className="p-5 flex items-center gap-4">
-                <div className={`w-12 h-12 rounded-xl bg-muted flex items-center justify-center ${s.color}`}>
-                  <s.icon className="w-6 h-6" />
-                </div>
-                <div>
-                  <p className="text-2xl font-display font-bold">{s.value}</p>
-                  <p className="text-xs text-muted-foreground">{s.label}</p>
-                </div>
-              </CardContent>
-            </Card>
-          ))}
-        </div>
+        {/* Quick Actions */}
+        <motion.div initial="hidden" animate="visible" variants={fadeUp}>
+          <h2 className="font-heading font-semibold text-lg mb-4">Quick Actions</h2>
+          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
+            {quickActions.map((a) => (
+              <Link key={a.label} to={a.href}>
+                <Card className="hover:shadow-elegant transition-all cursor-pointer group border-0 shadow-soft">
+                  <CardContent className="p-5 text-center">
+                    <div className={`h-12 w-12 rounded-xl ${a.color} flex items-center justify-center mx-auto mb-3 group-hover:scale-110 transition-transform`}>
+                      <a.icon className="h-6 w-6" />
+                    </div>
+                    <div className="text-sm font-medium">{a.label}</div>
+                  </CardContent>
+                </Card>
+              </Link>
+            ))}
+          </div>
+        </motion.div>
 
         {/* Charts */}
-        <div className="grid lg:grid-cols-3 gap-6">
-          <Card className="lg:col-span-2">
-            <CardHeader><CardTitle className="font-display">Performance Trend</CardTitle></CardHeader>
+        <div className="grid lg:grid-cols-2 gap-6">
+          {/* Radar */}
+          <Card className="border-0 shadow-soft">
+            <CardHeader><CardTitle className="font-heading">Skill Radar</CardTitle></CardHeader>
             <CardContent>
-              {performanceData.length > 0 ? (
+              <ResponsiveContainer width="100%" height={280}>
+                <RadarChart data={radarData}>
+                  <PolarGrid stroke="hsl(var(--border))" />
+                  <PolarAngleAxis dataKey="subject" tick={{ fontSize: 12, fill: "hsl(var(--muted-foreground))" }} />
+                  <PolarRadiusAxis angle={30} domain={[0, 100]} tick={{ fontSize: 10 }} />
+                  <Radar name="Score" dataKey="score" stroke="hsl(var(--primary))" fill="hsl(var(--primary))" fillOpacity={0.3} />
+                </RadarChart>
+              </ResponsiveContainer>
+            </CardContent>
+          </Card>
+
+          {/* Trend */}
+          <Card className="border-0 shadow-soft">
+            <CardHeader><CardTitle className="font-heading">Performance Trend</CardTitle></CardHeader>
+            <CardContent>
+              {trendData.length > 0 ? (
                 <ResponsiveContainer width="100%" height={280}>
-                  <AreaChart data={performanceData}>
-                    <defs>
-                      <linearGradient id="scoreGrad" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="5%" stopColor="hsl(262, 83%, 58%)" stopOpacity={0.3} />
-                        <stop offset="95%" stopColor="hsl(262, 83%, 58%)" stopOpacity={0} />
-                      </linearGradient>
-                    </defs>
-                    <CartesianGrid strokeDasharray="3 3" stroke="hsl(240, 10%, 90%)" />
-                    <XAxis dataKey="month" stroke="hsl(240, 5%, 46%)" fontSize={12} />
-                    <YAxis stroke="hsl(240, 5%, 46%)" fontSize={12} domain={[0, 100]} />
+                  <AreaChart data={trendData}>
+                    <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
+                    <XAxis dataKey="attempt" tick={{ fontSize: 12 }} />
+                    <YAxis domain={[0, 100]} tick={{ fontSize: 12 }} />
                     <Tooltip />
-                    <Area type="monotone" dataKey="score" stroke="hsl(262, 83%, 58%)" fill="url(#scoreGrad)" strokeWidth={2.5} />
+                    <Area type="monotone" dataKey="aptitude" stroke="hsl(var(--primary))" fill="hsl(var(--primary))" fillOpacity={0.2} name="Aptitude" />
+                    <Area type="monotone" dataKey="technical" stroke="hsl(var(--secondary))" fill="hsl(var(--secondary))" fillOpacity={0.2} name="Technical" />
                   </AreaChart>
                 </ResponsiveContainer>
               ) : (
-                <div className="h-[280px] flex items-center justify-center text-muted-foreground text-sm">
-                  <div className="text-center">
-                    <BarChart3 className="w-10 h-10 mx-auto mb-2 opacity-30" />
-                    <p>Take your first test to see performance trends</p>
-                  </div>
+                <div className="flex items-center justify-center h-[280px] text-muted-foreground">
+                  Complete tests to see your performance trend
                 </div>
               )}
             </CardContent>
           </Card>
-
-          <Card>
-            <CardHeader><CardTitle className="font-display">Monthly Progress</CardTitle></CardHeader>
-            <CardContent className="flex flex-col items-center">
-              <ResponsiveContainer width="100%" height={200}>
-                <PieChart>
-                  <Pie data={pieData} cx="50%" cy="50%" innerRadius={55} outerRadius={75} dataKey="value" strokeWidth={0}>
-                    {pieData.map((_, i) => <Cell key={i} fill={COLORS[i]} />)}
-                  </Pie>
-                </PieChart>
-              </ResponsiveContainer>
-              <p className="text-sm text-muted-foreground font-medium">
-                {thisMonth} of {monthlyTarget} monthly tests
-              </p>
-            </CardContent>
-          </Card>
         </div>
 
-        {/* Streams Selection */}
-        <Card>
-          <CardHeader>
-            <CardTitle className="font-display">Available Streams</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
-              {streams.map((s) => (
-                <Link
-                  key={s.id}
-                  to={`/test?stream=${s.name}`}
-                  className="p-4 rounded-xl border border-border text-center hover:border-primary/50 hover:bg-primary/5 transition-all group"
-                >
-                  <div className="text-3xl mb-2">{s.icon}</div>
-                  <p className="text-sm font-semibold group-hover:text-primary transition-colors">{s.name}</p>
-                  <p className="text-xs text-primary mt-1 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-1">
-                    Start Test <ChevronRight className="w-3 h-3" />
-                  </p>
-                </Link>
-              ))}
-            </div>
-          </CardContent>
-        </Card>
-
-        {/* Badges */}
-        <Card>
-          <CardHeader>
-            <CardTitle className="font-display flex items-center gap-2">
-              <Award className="w-5 h-5 text-warning" /> Badges & Achievements
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
-              {badges.map((b) => {
-                const earned = earnedBadgeIds.has(b.id);
-                return (
-                  <div
-                    key={b.id}
-                    className={`p-4 rounded-xl border text-center transition-all ${
-                      earned ? "border-warning/50 bg-warning/5 shadow-sm" : "border-border opacity-40 grayscale"
-                    }`}
-                  >
-                    <div className="text-3xl mb-2">{b.icon}</div>
-                    <p className="text-xs font-semibold">{b.name}</p>
-                    <p className="text-[10px] text-muted-foreground mt-1">{earned ? "Earned ✓" : "Locked"}</p>
-                  </div>
-                );
-              })}
-            </div>
-          </CardContent>
-        </Card>
-
-        {/* Recent Attempts */}
-        {completedAttempts.length > 0 && (
-          <Card>
-            <CardHeader><CardTitle className="font-display">Recent Tests</CardTitle></CardHeader>
+        {/* Skill Gaps */}
+        {skillGaps.length > 0 && (
+          <Card className="border-0 shadow-soft">
+            <CardHeader><CardTitle className="font-heading">Skill Gap Analysis</CardTitle></CardHeader>
             <CardContent>
-              <div className="space-y-3">
-                {completedAttempts.slice(0, 5).map((a) => {
-                  const pct = Math.round(((a.score || 0) / Math.max(a.total_points || 1, 1)) * 100);
-                  return (
-                    <div key={a.id} className="flex items-center justify-between p-3 rounded-lg bg-muted/50">
-                      <div className="flex items-center gap-3">
-                        <div className={`w-10 h-10 rounded-lg flex items-center justify-center text-sm font-bold ${
-                          pct >= 70 ? "bg-success/10 text-success" : pct >= 40 ? "bg-warning/10 text-warning" : "bg-destructive/10 text-destructive"
-                        }`}>
-                          {pct}%
-                        </div>
-                        <div>
-                          <p className="text-sm font-medium">Score: {a.score}/{a.total_points}</p>
-                          <p className="text-xs text-muted-foreground">{new Date(a.started_at).toLocaleDateString()}</p>
-                        </div>
+              <div className="space-y-4">
+                {skillGaps.slice(0, 6).map((g) => (
+                  <div key={g.id} className="flex items-center gap-4">
+                    <div className="w-32 text-sm font-medium truncate">{g.skill_name}</div>
+                    <div className="flex-1">
+                      <div className="flex items-center gap-2">
+                        <Progress value={g.current_level} className="flex-1 h-2" />
+                        <span className="text-xs text-muted-foreground w-16">{g.current_level}/{g.required_level}</span>
                       </div>
-                      <Badge variant={pct >= 70 ? "default" : "secondary"} className={pct >= 70 ? "bg-success/10 text-success border-success/30" : ""}>
-                        {pct >= 70 ? "Passed" : "Needs Work"}
-                      </Badge>
                     </div>
-                  );
-                })}
+                    <Badge variant={g.gap_severity === "critical" ? "destructive" : g.gap_severity === "high" ? "destructive" : "secondary"} className="text-xs">
+                      {g.gap_severity}
+                    </Badge>
+                  </div>
+                ))}
               </div>
             </CardContent>
           </Card>
         )}
-      </div>
+
+        {/* Branches */}
+        <div>
+          <h2 className="font-heading font-semibold text-lg mb-4">Available Branches</h2>
+          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
+            {branches.map((b) => (
+              <Card key={b.id} className="border-0 shadow-soft hover:shadow-elegant transition-all cursor-pointer">
+                <CardContent className="p-4 text-center">
+                  <div className="text-3xl mb-2">{b.icon}</div>
+                  <div className="text-sm font-medium">{b.name}</div>
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+        </div>
+      </main>
     </div>
   );
 };
