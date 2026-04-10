@@ -15,6 +15,9 @@ import PlacementReadiness from "./pages/PlacementReadiness";
 import AICareerCopilot from "./pages/AICareerCopilot";
 import ResumeBuilder from "./pages/ResumeBuilder";
 import PlacementSimulation from "./pages/PlacementSimulation";
+import Opportunities from "./pages/Opportunities";
+import Leaderboard from "./pages/Leaderboard";
+import Applications from "./pages/Applications";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
