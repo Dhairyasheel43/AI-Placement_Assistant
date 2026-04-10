@@ -254,6 +254,69 @@ export type Database = {
           },
         ]
       }
+      internships: {
+        Row: {
+          application_count: number | null
+          certificate_provided: boolean | null
+          company_id: string
+          company_name: string
+          created_at: string
+          deadline: string | null
+          description: string | null
+          duration_weeks: number | null
+          id: string
+          internship_type: string
+          is_active: boolean | null
+          is_remote: boolean | null
+          location: string | null
+          max_applicants: number | null
+          required_branches: Json | null
+          required_skills: Json | null
+          stipend: string | null
+          title: string
+        }
+        Insert: {
+          application_count?: number | null
+          certificate_provided?: boolean | null
+          company_id: string
+          company_name: string
+          created_at?: string
+          deadline?: string | null
+          description?: string | null
+          duration_weeks?: number | null
+          id?: string
+          internship_type?: string
+          is_active?: boolean | null
+          is_remote?: boolean | null
+          location?: string | null
+          max_applicants?: number | null
+          required_branches?: Json | null
+          required_skills?: Json | null
+          stipend?: string | null
+          title: string
+        }
+        Update: {
+          application_count?: number | null
+          certificate_provided?: boolean | null
+          company_id?: string
+          company_name?: string
+          created_at?: string
+          deadline?: string | null
+          description?: string | null
+          duration_weeks?: number | null
+          id?: string
+          internship_type?: string
+          is_active?: boolean | null
+          is_remote?: boolean | null
+          location?: string | null
+          max_applicants?: number | null
+          required_branches?: Json | null
+          required_skills?: Json | null
+          stipend?: string | null
+          title?: string
+        }
+        Relationships: []
+      }
       interview_feedback: {
         Row: {
           communication_score: number | null
@@ -347,6 +410,57 @@ export type Database = {
             columns: ["branch_id"]
             isOneToOne: false
             referencedRelation: "branches"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      job_applications: {
+        Row: {
+          applied_at: string
+          cover_note: string | null
+          id: string
+          internship_id: string | null
+          job_id: string | null
+          match_score: number | null
+          status: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          applied_at?: string
+          cover_note?: string | null
+          id?: string
+          internship_id?: string | null
+          job_id?: string | null
+          match_score?: number | null
+          status?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          applied_at?: string
+          cover_note?: string | null
+          id?: string
+          internship_id?: string | null
+          job_id?: string | null
+          match_score?: number | null
+          status?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "job_applications_internship_id_fkey"
+            columns: ["internship_id"]
+            isOneToOne: false
+            referencedRelation: "internships"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "job_applications_job_id_fkey"
+            columns: ["job_id"]
+            isOneToOne: false
+            referencedRelation: "job_listings"
             referencedColumns: ["id"]
           },
         ]
@@ -456,6 +570,7 @@ export type Database = {
           specialization_id: string | null
           streak_count: number | null
           stream: string | null
+          total_xp: number | null
           updated_at: string
           user_id: string
         }
@@ -471,6 +586,7 @@ export type Database = {
           specialization_id?: string | null
           streak_count?: number | null
           stream?: string | null
+          total_xp?: number | null
           updated_at?: string
           user_id: string
         }
@@ -486,6 +602,7 @@ export type Database = {
           specialization_id?: string | null
           streak_count?: number | null
           stream?: string | null
+          total_xp?: number | null
           updated_at?: string
           user_id?: string
         }
@@ -934,6 +1051,35 @@ export type Database = {
           },
         ]
       }
+      user_badges: {
+        Row: {
+          badge_id: string
+          earned_at: string
+          id: string
+          user_id: string
+        }
+        Insert: {
+          badge_id: string
+          earned_at?: string
+          id?: string
+          user_id: string
+        }
+        Update: {
+          badge_id?: string
+          earned_at?: string
+          id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "user_badges_badge_id_fkey"
+            columns: ["badge_id"]
+            isOneToOne: false
+            referencedRelation: "badges"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       user_roles: {
         Row: {
           id: string
@@ -949,6 +1095,33 @@ export type Database = {
           id?: string
           role?: Database["public"]["Enums"]["app_role"]
           user_id?: string
+        }
+        Relationships: []
+      }
+      xp_events: {
+        Row: {
+          created_at: string
+          description: string | null
+          event_type: string
+          id: string
+          user_id: string
+          xp_amount: number
+        }
+        Insert: {
+          created_at?: string
+          description?: string | null
+          event_type: string
+          id?: string
+          user_id: string
+          xp_amount?: number
+        }
+        Update: {
+          created_at?: string
+          description?: string | null
+          event_type?: string
+          id?: string
+          user_id?: string
+          xp_amount?: number
         }
         Relationships: []
       }
