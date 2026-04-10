@@ -75,6 +75,8 @@ const StudentDashboard = () => {
     { icon: Rocket, label: "Full Simulation", href: "/simulation", color: "bg-warning/10 text-warning" },
     { icon: Bot, label: "AI Copilot", href: "/copilot", color: "bg-success/10 text-success" },
     { icon: FileText, label: "Resume Builder", href: "/resume", color: "bg-info/10 text-info" },
+    { icon: Briefcase, label: "Opportunities", href: "/opportunities", color: "bg-primary/10 text-primary" },
+    { icon: Award, label: "Leaderboard", href: "/leaderboard", color: "bg-warning/10 text-warning" },
   ];
 
   const finalScore = readiness?.final_score || 0;
