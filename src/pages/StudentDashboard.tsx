@@ -93,7 +93,9 @@ const StudentDashboard = () => {
             </div>
             <span className="font-heading font-bold">PlaceAI</span>
           </Link>
-          <div className="flex items-center gap-4">
+           <div className="flex items-center gap-4">
+            <Link to="/opportunities"><Button variant="ghost" size="sm">Opportunities</Button></Link>
+            <Link to="/leaderboard"><Button variant="ghost" size="sm">Leaderboard</Button></Link>
             <div className="flex items-center gap-2 text-sm">
               <Flame className="h-4 w-4 text-warning" />
               <span className="font-medium">{streak} day streak</span>
@@ -151,7 +153,7 @@ const StudentDashboard = () => {
         {/* Quick Actions */}
         <motion.div initial="hidden" animate="visible" variants={fadeUp}>
           <h2 className="font-heading font-semibold text-lg mb-4">Quick Actions</h2>
-          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
+          <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-8 gap-4">
             {quickActions.map((a) => (
               <Link key={a.label} to={a.href}>
                 <Card className="hover:shadow-elegant transition-all cursor-pointer group border-0 shadow-soft">
