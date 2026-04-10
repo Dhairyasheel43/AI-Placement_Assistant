@@ -74,7 +74,7 @@ const Leaderboard = () => {
   const getRankIcon = (rank: number) => {
     if (rank === 1) return <Crown className="h-6 w-6 text-warning" />;
     if (rank === 2) return <Medal className="h-6 w-6 text-muted-foreground" />;
-    if (rank === 3) return <Medal className="h-6 w-6 text-orange-400" />;
+    if (rank === 3) return <Medal className="h-6 w-6 text-warning" />;
     return <span className="text-lg font-bold text-muted-foreground">#{rank}</span>;
   };
 
