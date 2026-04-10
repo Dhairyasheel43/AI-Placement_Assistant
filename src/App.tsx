@@ -41,6 +41,9 @@ const App = () => (
             <Route path="/copilot" element={<AICareerCopilot />} />
             <Route path="/resume" element={<ResumeBuilder />} />
             <Route path="/simulation" element={<PlacementSimulation />} />
+            <Route path="/opportunities" element={<Opportunities />} />
+            <Route path="/leaderboard" element={<Leaderboard />} />
+            <Route path="/applications" element={<Applications />} />
             <Route path="*" element={<NotFound />} />
           </Routes>
         </AuthProvider>
