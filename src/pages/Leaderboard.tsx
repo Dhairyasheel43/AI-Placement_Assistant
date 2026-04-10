@@ -81,7 +81,7 @@ const Leaderboard = () => {
   const getRankBg = (rank: number) => {
     if (rank === 1) return "bg-gradient-to-r from-warning/10 to-warning/5 border-warning/30";
     if (rank === 2) return "bg-muted/50 border-muted-foreground/20";
-    if (rank === 3) return "bg-orange-50 dark:bg-orange-950/20 border-orange-300/30";
+    if (rank === 3) return "bg-warning/5 border-warning/20";
     return "";
   };
 
