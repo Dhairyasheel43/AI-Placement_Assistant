@@ -254,6 +254,47 @@ export type Database = {
           },
         ]
       }
+      exam_violations: {
+        Row: {
+          created_at: string
+          description: string | null
+          id: string
+          screenshot_url: string | null
+          session_id: string
+          severity: string
+          user_id: string
+          violation_type: string
+        }
+        Insert: {
+          created_at?: string
+          description?: string | null
+          id?: string
+          screenshot_url?: string | null
+          session_id: string
+          severity?: string
+          user_id: string
+          violation_type: string
+        }
+        Update: {
+          created_at?: string
+          description?: string | null
+          id?: string
+          screenshot_url?: string | null
+          session_id?: string
+          severity?: string
+          user_id?: string
+          violation_type?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "exam_violations_session_id_fkey"
+            columns: ["session_id"]
+            isOneToOne: false
+            referencedRelation: "proctoring_sessions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       internships: {
         Row: {
           application_count: number | null
@@ -556,6 +597,54 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      proctoring_sessions: {
+        Row: {
+          browser_info: Json | null
+          ended_at: string | null
+          exam_id: string | null
+          exam_type: string
+          face_detected: boolean | null
+          id: string
+          is_terminated: boolean | null
+          max_violations: number | null
+          started_at: string
+          termination_reason: string | null
+          user_id: string
+          violation_count: number | null
+          webcam_enabled: boolean | null
+        }
+        Insert: {
+          browser_info?: Json | null
+          ended_at?: string | null
+          exam_id?: string | null
+          exam_type: string
+          face_detected?: boolean | null
+          id?: string
+          is_terminated?: boolean | null
+          max_violations?: number | null
+          started_at?: string
+          termination_reason?: string | null
+          user_id: string
+          violation_count?: number | null
+          webcam_enabled?: boolean | null
+        }
+        Update: {
+          browser_info?: Json | null
+          ended_at?: string | null
+          exam_id?: string | null
+          exam_type?: string
+          face_detected?: boolean | null
+          id?: string
+          is_terminated?: boolean | null
+          max_violations?: number | null
+          started_at?: string
+          termination_reason?: string | null
+          user_id?: string
+          violation_count?: number | null
+          webcam_enabled?: boolean | null
+        }
+        Relationships: []
       }
       profiles: {
         Row: {

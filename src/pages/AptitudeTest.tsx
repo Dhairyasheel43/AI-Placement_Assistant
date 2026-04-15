@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback } from "react";
-import { Navigate, Link } from "react-router-dom";
+import { Navigate, Link, useNavigate } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
@@ -11,6 +11,8 @@ import { Badge } from "@/components/ui/badge";
 import { Brain, Clock, ArrowLeft, ArrowRight, CheckCircle, Trophy, Loader2, Timer } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useToast } from "@/hooks/use-toast";
+import { useProctoring } from "@/hooks/useProctoring";
+import ProctoringGuard from "@/components/ProctoringGuard";
 
 interface AptitudeQuestion {
   id: string;
@@ -62,6 +64,7 @@ const generateAptitudeQuestions = (): AptitudeQuestion[] => {
 const AptitudeTest = () => {
   const { user, loading: authLoading } = useAuth();
   const { toast } = useToast();
+  const navigate = useNavigate();
   const [phase, setPhase] = useState<"setup" | "test" | "results">("setup");
   const [questions, setQuestions] = useState<AptitudeQuestion[]>([]);
   const [currentIndex, setCurrentIndex] = useState(0);
@@ -71,6 +74,22 @@ const AptitudeTest = () => {
   const [results, setResults] = useState<any>(null);
   const [branches, setBranches] = useState<any[]>([]);
   const [selectedBranch, setSelectedBranch] = useState<string>("");
+  const [proctoringActive, setProctoringActive] = useState(false);
+
+  const proctoring = useProctoring({
+    maxViolations: 3,
+    requireCamera: true,
+    preventCopy: true,
+    preventRightClick: true,
+    detectTabSwitch: true,
+    enforceFullscreen: true,
+    userId: user?.id || "",
+    examType: "aptitude",
+    onTerminate: () => {
+      setPhase("results");
+      setResults({ total_score: 0, is_eligible: false, terminated: true });
+    },
+  });
 
   useEffect(() => {
     supabase.from("branches").select("*").eq("is_active", true).then(({ data }) => {
@@ -91,6 +110,7 @@ const AptitudeTest = () => {
 
   const startTest = () => {
     setQuestions(generateAptitudeQuestions());
+    setProctoringActive(true);
     setPhase("test");
   };
 
@@ -145,6 +165,74 @@ const AptitudeTest = () => {
 
   const formatTime = (s: number) => `${Math.floor(s / 60).toString().padStart(2, "0")}:${(s % 60).toString().padStart(2, "0")}`;
   const current = questions[currentIndex];
+
+  if (proctoringActive && phase === "test") {
+    return (
+      <ProctoringGuard
+        cameraStream={proctoring.state.cameraStream}
+        cameraEnabled={proctoring.state.cameraEnabled}
+        violations={proctoring.state.violations}
+        maxViolations={3}
+        isTerminated={proctoring.state.isTerminated}
+        warningMessage={proctoring.state.warningMessage}
+        isReady={proctoring.state.isReady}
+        onInitialize={proctoring.initialize}
+        onTerminated={() => navigate("/dashboard")}
+      >
+        <div className="min-h-screen bg-background">
+          <header className="border-b glass-card-strong sticky top-0 z-50">
+            <div className="container mx-auto flex items-center justify-between px-6 py-4">
+              <div className="flex items-center gap-2">
+                <Brain className="h-5 w-5 text-primary" />
+                <span className="font-heading font-bold">Aptitude Screening — Proctored</span>
+              </div>
+              <div className={`flex items-center gap-2 font-mono font-bold ${timeLeft < 300 ? "text-destructive" : "text-foreground"}`}>
+                <Timer className="h-4 w-4" /> {formatTime(timeLeft)}
+              </div>
+            </div>
+          </header>
+          <main className="container mx-auto px-6 py-8 max-w-4xl">
+            {current && (
+              <motion.div key="test" initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="space-y-6">
+                <div className="flex items-center justify-between">
+                  <Badge variant="secondary">{current.category}</Badge>
+                  <span className="text-sm text-muted-foreground">{currentIndex + 1} / {questions.length}</span>
+                </div>
+                <Progress value={((currentIndex + 1) / questions.length) * 100} className="h-2" />
+                <Card className="border-0 shadow-soft">
+                  <CardContent className="p-8">
+                    <h2 className="text-lg font-medium mb-6">{current.text}</h2>
+                    <RadioGroup value={answers[current.id]?.toString()} onValueChange={(v) => setAnswers((p) => ({ ...p, [current.id]: parseInt(v) }))}>
+                      {current.options.map((opt, i) => (
+                        <div key={i} className={`flex items-center space-x-3 p-4 rounded-xl border-2 transition-all cursor-pointer ${answers[current.id] === i ? "border-primary bg-primary/5" : "border-border hover:border-primary/30"}`}>
+                          <RadioGroupItem value={i.toString()} id={`opt-${i}`} />
+                          <Label htmlFor={`opt-${i}`} className="cursor-pointer flex-1">{opt}</Label>
+                        </div>
+                      ))}
+                    </RadioGroup>
+                  </CardContent>
+                </Card>
+                <div className="flex items-center justify-between">
+                  <Button variant="outline" disabled={currentIndex === 0} onClick={() => setCurrentIndex((i) => i - 1)}>
+                    <ArrowLeft className="mr-2 h-4 w-4" /> Previous
+                  </Button>
+                  {currentIndex < questions.length - 1 ? (
+                    <Button onClick={() => setCurrentIndex((i) => i + 1)} className="gradient-primary text-primary-foreground">
+                      Next <ArrowRight className="ml-2 h-4 w-4" />
+                    </Button>
+                  ) : (
+                    <Button onClick={handleSubmit} disabled={submitting} className="bg-success text-success-foreground">
+                      {submitting ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <CheckCircle className="mr-2 h-4 w-4" />} Submit
+                    </Button>
+                  )}
+                </div>
+              </motion.div>
+            )}
+          </main>
+        </div>
+      </ProctoringGuard>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-background">
