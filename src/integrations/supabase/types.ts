@@ -1219,12 +1219,67 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      check_answer: {
+        Args: { _question_id: string; _student_answer: string }
+        Returns: boolean
+      }
+      create_job_match: {
+        Args: {
+          _job_id: string
+          _match_reasons?: Json
+          _match_score: number
+          _user_id: string
+        }
+        Returns: string
+      }
+      get_exam_questions: {
+        Args: { _test_id: string }
+        Returns: {
+          id: string
+          options: Json
+          points: number
+          question_text: string
+          test_id: string
+          type: string
+        }[]
+      }
+      get_leaderboard: {
+        Args: { _limit?: number }
+        Returns: {
+          avatar_url: string
+          branch_id: string
+          full_name: string
+          streak_count: number
+          total_xp: number
+          user_id: string
+        }[]
+      }
+      grant_xp: {
+        Args: {
+          _description?: string
+          _event_type: string
+          _user_id: string
+          _xp_amount: number
+        }
+        Returns: undefined
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
           _user_id: string
         }
         Returns: boolean
+      }
+      update_readiness_score: {
+        Args: {
+          _aptitude_score?: number
+          _branch_id?: string
+          _hr_interview_score?: number
+          _tech_interview_score?: number
+          _technical_score?: number
+          _user_id: string
+        }
+        Returns: undefined
       }
     }
     Enums: {
