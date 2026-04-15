@@ -57,13 +57,6 @@ export type Database = {
             referencedRelation: "questions"
             referencedColumns: ["id"]
           },
-          {
-            foreignKeyName: "answers_question_id_fkey"
-            columns: ["question_id"]
-            isOneToOne: false
-            referencedRelation: "safe_questions"
-            referencedColumns: ["id"]
-          },
         ]
       }
       aptitude_results: {
@@ -1223,66 +1216,34 @@ export type Database = {
       }
     }
     Views: {
-      leaderboard_view: {
-        Row: {
-          avatar_url: string | null
-          branch_id: string | null
-          branch_name: string | null
-          full_name: string | null
-          streak_count: number | null
-          total_xp: number | null
-          user_id: string | null
-        }
-        Relationships: [
-          {
-            foreignKeyName: "profiles_branch_id_fkey"
-            columns: ["branch_id"]
-            isOneToOne: false
-            referencedRelation: "branches"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
-      safe_questions: {
-        Row: {
-          id: string | null
-          options: Json | null
-          points: number | null
-          question_text: string | null
-          test_id: string | null
-          type: string | null
-        }
-        Insert: {
-          id?: string | null
-          options?: Json | null
-          points?: number | null
-          question_text?: string | null
-          test_id?: string | null
-          type?: string | null
-        }
-        Update: {
-          id?: string | null
-          options?: Json | null
-          points?: number | null
-          question_text?: string | null
-          test_id?: string | null
-          type?: string | null
-        }
-        Relationships: [
-          {
-            foreignKeyName: "questions_test_id_fkey"
-            columns: ["test_id"]
-            isOneToOne: false
-            referencedRelation: "tests"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
+      [_ in never]: never
     }
     Functions: {
       check_answer: {
         Args: { _question_id: string; _student_answer: string }
         Returns: boolean
+      }
+      get_exam_questions: {
+        Args: { _test_id: string }
+        Returns: {
+          id: string
+          options: Json
+          points: number
+          question_text: string
+          test_id: string
+          type: string
+        }[]
+      }
+      get_leaderboard: {
+        Args: { _limit?: number }
+        Returns: {
+          avatar_url: string
+          branch_id: string
+          full_name: string
+          streak_count: number
+          total_xp: number
+          user_id: string
+        }[]
       }
       grant_xp: {
         Args: {
