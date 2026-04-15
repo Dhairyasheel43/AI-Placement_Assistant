@@ -59,6 +59,7 @@ const branchQuestions: Record<string, TechQuestion[]> = {
 const TechnicalTest = () => {
   const { user, loading: authLoading } = useAuth();
   const { toast } = useToast();
+  const navigate = useNavigate();
   const [phase, setPhase] = useState<"setup" | "test" | "results">("setup");
   const [branches, setBranches] = useState<any[]>([]);
   const [selectedBranch, setSelectedBranch] = useState<string>("");
@@ -69,6 +70,22 @@ const TechnicalTest = () => {
   const [timeLeft, setTimeLeft] = useState(60 * 60);
   const [submitting, setSubmitting] = useState(false);
   const [results, setResults] = useState<any>(null);
+  const [proctoringActive, setProctoringActive] = useState(false);
+
+  const proctoring = useProctoring({
+    maxViolations: 3,
+    requireCamera: true,
+    preventCopy: true,
+    preventRightClick: true,
+    detectTabSwitch: true,
+    enforceFullscreen: true,
+    userId: user?.id || "",
+    examType: "technical",
+    onTerminate: () => {
+      setPhase("results");
+      setResults({ total_score: 0, terminated: true, topic_breakdown: {}, weaknesses: [], strengths: [] });
+    },
+  });
 
   useEffect(() => {
     supabase.from("branches").select("*").eq("is_active", true).then(({ data }) => {

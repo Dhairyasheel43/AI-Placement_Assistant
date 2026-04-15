@@ -64,6 +64,7 @@ const generateAptitudeQuestions = (): AptitudeQuestion[] => {
 const AptitudeTest = () => {
   const { user, loading: authLoading } = useAuth();
   const { toast } = useToast();
+  const navigate = useNavigate();
   const [phase, setPhase] = useState<"setup" | "test" | "results">("setup");
   const [questions, setQuestions] = useState<AptitudeQuestion[]>([]);
   const [currentIndex, setCurrentIndex] = useState(0);
@@ -73,6 +74,22 @@ const AptitudeTest = () => {
   const [results, setResults] = useState<any>(null);
   const [branches, setBranches] = useState<any[]>([]);
   const [selectedBranch, setSelectedBranch] = useState<string>("");
+  const [proctoringActive, setProctoringActive] = useState(false);
+
+  const proctoring = useProctoring({
+    maxViolations: 3,
+    requireCamera: true,
+    preventCopy: true,
+    preventRightClick: true,
+    detectTabSwitch: true,
+    enforceFullscreen: true,
+    userId: user?.id || "",
+    examType: "aptitude",
+    onTerminate: () => {
+      setPhase("results");
+      setResults({ total_score: 0, is_eligible: false, terminated: true });
+    },
+  });
 
   useEffect(() => {
     supabase.from("branches").select("*").eq("is_active", true).then(({ data }) => {
