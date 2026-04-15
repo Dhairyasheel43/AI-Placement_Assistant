@@ -57,6 +57,13 @@ export type Database = {
             referencedRelation: "questions"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "answers_question_id_fkey"
+            columns: ["question_id"]
+            isOneToOne: false
+            referencedRelation: "safe_questions"
+            referencedColumns: ["id"]
+          },
         ]
       }
       aptitude_results: {
@@ -1216,9 +1223,76 @@ export type Database = {
       }
     }
     Views: {
-      [_ in never]: never
+      leaderboard_view: {
+        Row: {
+          avatar_url: string | null
+          branch_id: string | null
+          branch_name: string | null
+          full_name: string | null
+          streak_count: number | null
+          total_xp: number | null
+          user_id: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "profiles_branch_id_fkey"
+            columns: ["branch_id"]
+            isOneToOne: false
+            referencedRelation: "branches"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      safe_questions: {
+        Row: {
+          id: string | null
+          options: Json | null
+          points: number | null
+          question_text: string | null
+          test_id: string | null
+          type: string | null
+        }
+        Insert: {
+          id?: string | null
+          options?: Json | null
+          points?: number | null
+          question_text?: string | null
+          test_id?: string | null
+          type?: string | null
+        }
+        Update: {
+          id?: string | null
+          options?: Json | null
+          points?: number | null
+          question_text?: string | null
+          test_id?: string | null
+          type?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "questions_test_id_fkey"
+            columns: ["test_id"]
+            isOneToOne: false
+            referencedRelation: "tests"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Functions: {
+      check_answer: {
+        Args: { _question_id: string; _student_answer: string }
+        Returns: boolean
+      }
+      grant_xp: {
+        Args: {
+          _description?: string
+          _event_type: string
+          _user_id: string
+          _xp_amount: number
+        }
+        Returns: undefined
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
