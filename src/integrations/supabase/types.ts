@@ -1223,6 +1223,15 @@ export type Database = {
         Args: { _question_id: string; _student_answer: string }
         Returns: boolean
       }
+      create_job_match: {
+        Args: {
+          _job_id: string
+          _match_reasons?: Json
+          _match_score: number
+          _user_id: string
+        }
+        Returns: string
+      }
       get_exam_questions: {
         Args: { _test_id: string }
         Returns: {
@@ -1260,6 +1269,17 @@ export type Database = {
           _user_id: string
         }
         Returns: boolean
+      }
+      update_readiness_score: {
+        Args: {
+          _aptitude_score?: number
+          _branch_id?: string
+          _hr_interview_score?: number
+          _tech_interview_score?: number
+          _technical_score?: number
+          _user_id: string
+        }
+        Returns: undefined
       }
     }
     Enums: {
