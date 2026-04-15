@@ -110,6 +110,7 @@ const AptitudeTest = () => {
 
   const startTest = () => {
     setQuestions(generateAptitudeQuestions());
+    setProctoringActive(true);
     setPhase("test");
   };
 

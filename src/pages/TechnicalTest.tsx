@@ -104,6 +104,7 @@ const TechnicalTest = () => {
   const startTest = () => {
     const qs = branchQuestions[selectedBranchName] || branchQuestions["Engineering"];
     setQuestions(qs.sort(() => Math.random() - 0.5));
+    setProctoringActive(true);
     setPhase("test");
   };
 
