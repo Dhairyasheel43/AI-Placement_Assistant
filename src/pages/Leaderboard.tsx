@@ -32,23 +32,19 @@ const Leaderboard = () => {
 
   useEffect(() => {
     const load = async () => {
-      // Fetch profiles with XP and streaks
-      const { data: profiles } = await supabase
-        .from("profiles")
-        .select("user_id, full_name, total_xp, streak_count")
-        .order("total_xp", { ascending: false })
-        .limit(100);
+      // Use secure leaderboard function instead of direct profile query
+      const { data: profiles } = await supabase.rpc("get_leaderboard", { _limit: 100 });
 
-      // Fetch readiness scores
+      // Fetch readiness scores (user can only see own, but we just need own for highlighting)
       const { data: readiness } = await supabase
         .from("readiness_scores")
         .select("user_id, final_score");
 
       const readinessMap = new Map(
-        (readiness || []).map((r) => [r.user_id, r.final_score || 0])
+        (readiness || []).map((r: any) => [r.user_id, r.final_score || 0])
       );
 
-      const entries: LeaderboardEntry[] = (profiles || []).map((p, i) => ({
+      const entries: LeaderboardEntry[] = (profiles || []).map((p: any, i: number) => ({
         user_id: p.user_id,
         full_name: p.full_name || "Anonymous",
         total_xp: p.total_xp || 0,
