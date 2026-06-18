@@ -179,6 +179,24 @@ const AdminDashboard = () => {
           ))}
         </div>
 
+        {/* Live platform metrics */}
+        <div className="grid grid-cols-3 gap-4">
+          {[
+            { label: "Applications", value: liveMetrics.applications, color: "from-primary/20 to-primary/5" },
+            { label: "Open Opportunities", value: liveMetrics.opportunities, color: "from-success/20 to-success/5" },
+            { label: "Proctoring Flags", value: liveMetrics.violations, color: "from-destructive/20 to-destructive/5" },
+          ].map((m) => (
+            <Card key={m.label} className={`bg-gradient-to-br ${m.color} border-0`}>
+              <CardContent className="p-5">
+                <p className="text-3xl font-display font-bold">{m.value.toLocaleString()}</p>
+                <p className="text-xs text-muted-foreground mt-1">{m.label} · live</p>
+              </CardContent>
+            </Card>
+          ))}
+        </div>
+
+
+
         {/* Charts */}
         <div className="grid lg:grid-cols-2 gap-6">
           <Card>
