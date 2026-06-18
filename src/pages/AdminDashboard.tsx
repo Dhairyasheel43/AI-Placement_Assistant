@@ -38,17 +38,28 @@ const AdminDashboard = () => {
   const [overallAvg, setOverallAvg] = useState(0);
   const [searchQuery, setSearchQuery] = useState("");
   const [loading, setLoading] = useState(true);
+  const [liveMetrics, setLiveMetrics] = useState({ applications: 0, opportunities: 0, violations: 0 });
 
   useEffect(() => {
     if (!user) return;
     const fetchAdminData = async () => {
       try {
-        // Get all profiles and attempts
-        const [profilesRes, attemptsRes, streamsRes] = await Promise.all([
+        // Get all profiles and attempts (+ live platform metrics)
+        const [profilesRes, attemptsRes, streamsRes, appsRes, oppsRes, jobsRes, violRes] = await Promise.all([
           supabase.from("profiles").select("user_id, full_name, stream"),
           supabase.from("test_attempts").select("student_id, score, total_points, completed_at, test_id"),
           supabase.from("streams").select("*"),
+          supabase.from("job_applications").select("id", { count: "exact", head: true }),
+          supabase.from("internships").select("id", { count: "exact", head: true }),
+          supabase.from("job_listings").select("id", { count: "exact", head: true }),
+          supabase.from("exam_violations").select("id", { count: "exact", head: true }),
         ]);
+
+        setLiveMetrics({
+          applications: appsRes.count || 0,
+          opportunities: (oppsRes.count || 0) + (jobsRes.count || 0),
+          violations: violRes.count || 0,
+        });
 
         const profiles = (profilesRes.data || []) as any[];
         const attempts = (attemptsRes.data || []).filter((a: any) => a.completed_at) as any[];
